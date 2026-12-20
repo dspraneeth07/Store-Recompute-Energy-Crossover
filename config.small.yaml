@@ -1,0 +1,79 @@
+# Smoke test: checks the code path in about a minute. Too small to support any claim.
+experiment: GAI-008
+mode: smoke
+device: cpu
+threads: 1
+seeds: [0, 1]
+tiers: [ram, page_cache, disk]
+workload: {slots: 256, rows: 64}
+hit_rates: [0.0, 0.5, 1.0]
+operating_points:
+  ram: {low: 48, mid: 16, high: 8}
+  page_cache: {low: 64, mid: 32, high: 16}
+  disk: {low: 1024, mid: 512, high: 256}
+  shared: 64
+patterns:
+  point: mid
+  universe: 256
+  names: [uniform, zipf_0.8, zipf_1.2, high_locality, low_locality, clustered, phase_shifted]
+  capacity_fractions: [0.05, 0.4, 1.0]
+  calibration_requests: 4000
+  warm_requests: 600
+  requests: 1200
+policies:
+  point: mid
+  workloads:
+    - {name: skewed, pattern: zipf_1.2, capacity_fraction: 0.1, mixed: false}
+    - {name: mixed_cost, pattern: zipf_0.8, capacity_fraction: 0.25, mixed: true}
+  tiers:
+    ram: {universe: 256, warm_requests: 600, requests: 1200, epoch: 200, classes: {cheap: 8, costly: 64}}
+    disk: {universe: 128, warm_requests: 100, requests: 200, epoch: 50, classes: {cheap: 256, costly: 2048}}
+finite:
+  tiers: [ram, disk]
+  point: high
+  requests_per_key: [1, 4]
+  active_keys: 32
+size_ablation:
+  cells:
+    - {rows: 16, slots: 512, width: 64}
+    - {rows: 256, slots: 64, width: 4}
+cnn:
+  seeds: [0]
+  tiers: [ram, disk]
+  cuts: [shallow, deep]
+  slots: 64
+  hit_rates: [0.0, 0.2, 1.0]
+  train: {seed: 0, epochs: 1, batch: 128, lr: 0.003}
+energy:
+  require_measured: false
+  segment_seconds: 0.03
+  rounds: 1
+  round_idle_seconds: 0.1
+  controller_seconds: 0.03
+  idle_seconds: 0.2
+  idle_gap_seconds: 0.1
+  reference_windows: 2
+  reference_seconds: 0.05
+  quiet_cpu_percent: 100.0
+  cooldown_seconds: 0.0
+  max_wait_seconds: 60
+  max_reference_cv: 1.0e+9
+  max_median_foreign_cores: 1.0e+9
+  min_valid_block_fraction: 0.0
+analysis:
+  bootstrap: 200
+  bootstrap_seed: 0
+  support_bound: 0.1
+  failure_bound: 0.2
+  predicted_range: [0.1, 0.9]
+  policy_margin: 0.05
+  ledger: {joules_per_flop: 1.13e-10, joules_per_byte: 7.17e-10}
+  sensitivity:
+    dram_nanojoules_per_byte: [0.0, 0.1, 0.3]
+    ssd_active_watts: [0.0, 2.0, 5.0]
+    dram_watts_per_gib: [0.1, 0.2, 0.4]
+pilot:
+  seeds: [100]
+  widths: {ram: [8, 16], page_cache: [16, 32], disk: [256, 512]}
+  sizes:
+    - {rows: 16, slots: 512, widths: [64]}

@@ -1,0 +1,9 @@
+id: GAI-008
+title: Store or Recompute? A Preregistered Test of the Energy Break-Even of Caching on a CPU
+authors: Dhadi Sai Praneeth Reddy
+repository: https://github.com/dspraneeth07/Store-Recompute-Energy-Crossover
+status: PREREGISTERED
+preregistration:
+  sha256: 670d9fbde42aa8f94a942c63963298cd1e5ba09946dd1f809d9b19ac961e86e6
+  frozen_at: '2026-12-20'
+  source_sha256: b53536de8df2721cf76c62a0c4d9dc10c42b2b4791341f93bb8a5782a4c6ca64

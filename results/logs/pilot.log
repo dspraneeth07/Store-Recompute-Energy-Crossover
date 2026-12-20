@@ -1,0 +1,6 @@
+pilot seed 100: cv=0.076 foreign=0.48
+pilot seed 101: cv=0.235 foreign=0.52
+pilot seed 102: cv=0.084 foreign=0.53
+pilot seed 103: cv=0.121 foreign=0.68
+pilot seed 104: cv=0.063 foreign=0.61
+results/raw/pilot/pilot.json
