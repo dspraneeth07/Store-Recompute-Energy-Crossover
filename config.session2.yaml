@@ -1,0 +1,99 @@
+experiment: GAI-008
+mode: full
+device: cpu
+threads: 1
+seeds: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+# Serving paths measured on this machine. GPU memory is not used and not simulated.
+tiers: [ram, page_cache, disk]
+
+# One result is rows x 512 float32 values. 64 rows = 131072 bytes; 4096 slots = 512 MiB, about 14 times the L3 cache.
+workload: {slots: 4096, rows: 64}
+hit_rates: [0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0]
+
+# Decoder widths chosen from the unit-cost pilot (PREREGISTRATION.md, "Pilot"): predicted threshold near 0.25, 0.50, 0.75.
+operating_points:
+  ram: {low: 48, mid: 16, high: 8}
+  page_cache: {low: 120, mid: 52, high: 30}
+  disk: {low: 1056, mid: 560, high: 392}
+  shared: 64
+
+patterns:
+  point: mid
+  universe: 4096
+  names: [uniform, zipf_0.8, zipf_1.2, high_locality, low_locality, clustered, phase_shifted]
+  capacity_fractions: [0.05, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.0]
+  calibration_requests: 200000
+  warm_requests: 16000
+  requests: 100000
+
+policies:
+  point: mid
+  workloads:
+    - {name: skewed, pattern: zipf_1.2, capacity_fraction: 0.1, mixed: false}
+    - {name: flat, pattern: uniform, capacity_fraction: 0.2, mixed: false}
+    - {name: shifting, pattern: phase_shifted, capacity_fraction: 0.2, mixed: false}
+    - {name: mixed_cost, pattern: zipf_0.8, capacity_fraction: 0.25, mixed: true}
+  tiers:
+    ram: {universe: 4096, warm_requests: 16000, requests: 100000, epoch: 1000, classes: {cheap: 8, costly: 64}}
+    disk: {universe: 512, warm_requests: 2000, requests: 5000, epoch: 200, classes: {cheap: 400, costly: 2048}}
+
+finite:
+  tiers: [ram, disk]
+  point: high
+  requests_per_key: [1, 2, 3, 4, 5, 6, 8, 12]
+  active_keys: 256
+
+size_ablation:
+  cells:
+    - {rows: 16, slots: 16384, width: 64}
+    - {rows: 64, slots: 4096, width: 16}
+    - {rows: 256, slots: 1024, width: 4}
+
+cnn:
+  seeds: [10, 11, 12, 13, 14]
+  tiers: [ram, page_cache, disk]
+  cuts: [shallow, deep]
+  slots: 4096
+  hit_rates: [0.0, 0.02, 0.05, 0.1, 0.2, 0.4, 0.7, 1.0]
+  train: {seed: 0, epochs: 6, batch: 128, lr: 0.003}
+
+energy:
+  require_measured: true
+  segment_seconds: 0.25
+  rounds: 4
+  round_idle_seconds: 0.5
+  controller_seconds: 1.0
+  idle_seconds: 8.0
+  idle_gap_seconds: 2.0
+  reference_windows: 4
+  reference_seconds: 2.0
+  quiet_cpu_percent: 15.0
+  cooldown_seconds: 90.0
+  max_wait_seconds: 43200
+  max_reference_cv: 0.10
+  max_median_foreign_cores: 2.0
+  min_valid_block_fraction: 0.8
+
+analysis:
+  bootstrap: 10000
+  bootstrap_seed: 0
+  support_bound: 0.1
+  failure_bound: 0.2
+  predicted_range: [0.1, 0.9]
+  policy_margin: 0.05
+  ledger: {joules_per_flop: 1.13e-10, joules_per_byte: 7.17e-10}
+  sensitivity:
+    dram_nanojoules_per_byte: [0.0, 0.1, 0.3]
+    ssd_active_watts: [0.0, 2.0, 5.0]
+    dram_watts_per_gib: [0.1, 0.2, 0.4]
+
+pilot:
+  seeds: [100, 101, 102, 103, 104]
+  widths:
+    ram: [4, 6, 8, 12, 16, 24, 32, 48, 64, 96]
+    page_cache: [4, 8, 16, 24, 32, 48, 64, 96, 128]
+    disk: [16, 32, 64, 128, 256, 512, 1024, 2048]
+  sizes:
+    - {rows: 16, slots: 16384, widths: [32, 64, 128, 192, 256]}
+    - {rows: 256, slots: 1024, widths: [4, 8, 12, 16]}
