@@ -15,3 +15,13 @@ All times are IST, 2026-12-20. The protocol was frozen and published before sess
 6. Blocks 0 to 4 hold 3476 windows and blocks 5 to 9 hold 2792. This is by design: the CNN part uses seeds 0 to 4.
 
 The estimates of session 1 were seen from 13:11 onward, before any decision about a second session. A second session, if run, must be declared as an amendment before it starts, use new seeds, and be reported together with session 1.
+
+## Session 2
+
+7. Session 2 ran under `AMENDMENT-1.md`, published at 13:35 before its first window. It waited until the browser was closed (about 13:46) and ended at about 16:05. All ten blocks were valid (reference variation 0.015 to 0.086) and no block was repeated.
+8. The session log was not read while the session ran. The author typed one message on the machine during it.
+
+## After session 2
+
+9. `src/cachecross/reporting.py` was written after both sessions. It draws figures and writes `metrics.json`. It adds three counts that are labelled post hoc: correct store or recompute choices, the cost of streams relative to the sum of unit costs, and the same choices for the access patterns. Adding it changes the digest of the source folder; the code that measured and decided has the digest recorded in both `session.json` files.
+10. Two design defects were found while writing up. Zipf 1.2, high locality and clustered streams never fell below the threshold at any cache size, so their registered crossing is placed at 0 by rule and the error of H8b is inflated. Finite-reuse streams on disk could begin with keys left from the previous segment (hit rate 0.13 at N = 1 where 0 was intended). Verdicts were left as the protocol gives them.
