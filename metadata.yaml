@@ -2,8 +2,26 @@ id: GAI-008
 title: Store or Recompute? A Preregistered Test of the Energy Break-Even of Caching on a CPU
 authors: Dhadi Sai Praneeth Reddy
 repository: https://github.com/dspraneeth07/Store-Recompute-Energy-Crossover
-status: PREREGISTERED
+status: COMPLETE
 preregistration:
   sha256: 670d9fbde42aa8f94a942c63963298cd1e5ba09946dd1f809d9b19ac961e86e6
   frozen_at: '2026-12-20'
   source_sha256: b53536de8df2721cf76c62a0c4d9dc10c42b2b4791341f93bb8a5782a4c6ca64
+sessions:
+- session: pilot
+  date: '2026-12-20'
+  status: PILOT
+  use: 'seeds 100 to 104: unit costs only; chose widths and the estimator; never pooled'
+- session: session-1
+  date: '2026-12-20'
+  status: INVALID_SESSION
+  use: 'seeds 0 to 9; 6 of 10 blocks valid, 8 needed; descriptive only'
+- session: session-2
+  date: '2026-12-20'
+  status: COMPLETE
+  use: 'seeds 10 to 19, four rounds (AMENDMENT-1.md); 10 of 10 blocks valid; all verdicts'
+  verdict: supported
+  outcome: partially validated
+  hypothesis_verdicts: {H8: supported, H8a: supported, H8b: supported, H8c: supported, H8d: supported, H8e: ambiguous, H8f: supported, H8g: supported, H8h: ambiguous, H8i: supported}
+  source_tag: measured_windows_emi_rapl_pkg
+primary_session: results/raw/session-2
